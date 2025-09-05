@@ -5,9 +5,7 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { validateIranPhone, normalizeIranPhone } from "@/lib/phone";
-import { saveUser } from "@/lib/storage";
-import type { AuthUser } from "@/lib/types";
+import { getProfileServerAction } from "@/app/actions/dashboard/getProfileServerAction";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -18,35 +16,17 @@ export default function LoginPage() {
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
-
-    if (!validateIranPhone(phone)) {
-      setError("شماره موبایل معتبر نیست. فرمت مجاز را وارد کنید.");
-      return;
-    }
-
     setLoading(true);
-    try {
-      const res = await fetch("https://randomuser.me/api/?results=1&nat=us");
-      if (!res.ok) throw new Error("API failed");
-      const data = await res.json();
 
-      const userData = data.results?.[0];
-      if (!userData) throw new Error("No user data");
+    const result = await getProfileServerAction(phone);
 
-      const user: AuthUser = {
-        name: `${userData.name.first} ${userData.name.last}`,
-        email: userData.email,
-        picture: userData.picture?.large ?? "",
-        phone: normalizeIranPhone(phone),
-      };
-
-      saveUser(user);
+    if (result.ok) {
       router.push("/dashboard");
-    } catch {
-      setError("خطا در دریافت اطلاعات کاربر. دوباره تلاش کنید.");
-    } finally {
-      setLoading(false);
+    } else {
+      setError(result.error ?? "خطای ناشناخته");
     }
+
+    setLoading(false);
   }
 
   return (
@@ -74,7 +54,7 @@ export default function LoginPage() {
               aria-invalid={!!error}
               aria-describedby={error ? "phone-error" : undefined}
               required
-              className={`w-full rounded-md  px-3 py-2 outline-none  focus:ring-indigo-500 ${
+              className={`w-full rounded-md px-3 py-2 outline-none focus:ring-indigo-500 ${
                 error ? "border-red-500" : "border-gray-300"
               }`}
             />
