@@ -1,9 +1,8 @@
 import * as React from "react";
 import clsx from "clsx";
+import { ButtonProps } from "@/lib/types";
 
-type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
-  variant?: "primary" | "secondary" | "ghost";
-};
+
 
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className, variant = "primary", disabled, ...props }, ref) => {
